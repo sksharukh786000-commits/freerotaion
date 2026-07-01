@@ -1,0 +1,550 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Free Rotation — a CD case for free music</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=JetBrains+Mono:wght@400;500;700&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --ink:#121017;
+    --shell:#1E1A26;
+    --shell-2:#262032;
+    --disc:#CDD1DA;
+    --disc-shadow:#8B8E98;
+    --amber:#FF8A3D;
+    --teal:#33D6C0;
+    --paper:#F0EAD8;
+    --paper-dim:#cfc8b3;
+    --line: rgba(240,234,216,0.12);
+  }
+  *{box-sizing:border-box;}
+  html,body{margin:0;height:100%;background:var(--ink);font-family:'Inter',sans-serif;color:var(--paper);}
+  body{
+    display:flex;align-items:center;justify-content:center;
+    min-height:100vh;
+    background:
+      radial-gradient(circle at 15% 10%, rgba(255,138,61,0.08), transparent 40%),
+      radial-gradient(circle at 85% 90%, rgba(51,214,192,0.07), transparent 40%),
+      var(--ink);
+    padding:24px;
+  }
+
+  .case{
+    width:100%;
+    max-width:980px;
+    background:var(--shell);
+    border-radius:14px;
+    box-shadow:0 30px 80px rgba(0,0,0,0.55), inset 0 0 0 1px rgba(255,255,255,0.04);
+    display:grid;
+    grid-template-columns: 1.05fr 1fr;
+    overflow:hidden;
+    position:relative;
+  }
+  .case::before{
+    /* the case "spine hinge" seam */
+    content:"";
+    position:absolute; left:50%; top:0; bottom:0; width:2px;
+    background:linear-gradient(rgba(255,255,255,0.06), rgba(0,0,0,0.3));
+    transform:translateX(-1px);
+    z-index:3;
+  }
+
+  /* ---------- LEFT: TRAY + DISC ---------- */
+  .tray{
+    background:
+      linear-gradient(180deg, var(--shell) 0%, var(--shell-2) 100%);
+    padding:36px 32px 28px;
+    display:flex;
+    flex-direction:column;
+    align-items:center;
+    position:relative;
+  }
+  .eyebrow{
+    align-self:flex-start;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.14em;
+    text-transform:uppercase;
+    color:var(--amber);
+    margin-bottom:6px;
+  }
+  .brand{
+    align-self:flex-start;
+    font-family:'Bebas Neue',sans-serif;
+    font-size:38px;
+    letter-spacing:0.03em;
+    line-height:1;
+    color:var(--paper);
+    margin-bottom:2px;
+  }
+  .brand span{color:var(--teal);}
+  .tagline{
+    align-self:flex-start;
+    font-size:12.5px;
+    color:var(--paper-dim);
+    margin-bottom:26px;
+  }
+
+  .disc-wrap{
+    position:relative;
+    width:280px;
+    height:280px;
+    margin:6px auto 22px;
+    filter: drop-shadow(0 18px 30px rgba(0,0,0,0.5));
+  }
+  .disc{
+    width:100%;height:100%;border-radius:50%;
+    background:
+      conic-gradient(from 0deg,
+        #e7e9ee 0deg, #b9bdc8 40deg, #f3f5f8 90deg, #9599a4 140deg,
+        #eef0f4 190deg, #c3c7d1 240deg, #f6f7fa 290deg, #aeb2bd 340deg, #e7e9ee 360deg);
+    position:relative;
+    animation: spin 3.2s linear infinite;
+    animation-play-state: paused;
+  }
+  .disc.spinning{animation-play-state: running;}
+  .disc::before{
+    /* grooves */
+    content:"";
+    position:absolute; inset:8%;
+    border-radius:50%;
+    background: repeating-radial-gradient(circle at center,
+      rgba(0,0,0,0.05) 0px, rgba(0,0,0,0.05) 1px,
+      transparent 1px, transparent 3px);
+  }
+  .disc::after{
+    /* center hub */
+    content:"";
+    position:absolute; inset:42%;
+    border-radius:50%;
+    background:var(--shell);
+    box-shadow: 0 0 0 6px var(--disc-shadow), inset 0 2px 6px rgba(0,0,0,0.5);
+  }
+  .laser-sweep{
+    position:absolute; inset:0; border-radius:50%;
+    background:linear-gradient(115deg, transparent 40%, rgba(255,138,61,0.35) 48%, transparent 56%);
+    mix-blend-mode: screen;
+    pointer-events:none;
+  }
+  @keyframes spin{ to{ transform:rotate(360deg); } }
+
+  .now-playing{
+    text-align:center;
+    min-height:56px;
+  }
+  .np-title{font-size:16px;font-weight:600;color:var(--paper);}
+  .np-artist{font-size:12.5px;color:var(--paper-dim);margin-top:2px;}
+  .np-title.placeholder, .np-artist.placeholder{color:var(--paper-dim);font-style:italic;}
+
+  /* faceplate controls */
+  .faceplate{
+    width:100%;
+    margin-top:20px;
+    background:rgba(0,0,0,0.22);
+    border-radius:10px;
+    padding:14px 16px;
+    border:1px solid var(--line);
+  }
+  .lcd-row{
+    display:flex; justify-content:space-between; align-items:center;
+    font-family:'JetBrains Mono',monospace;
+    font-size:12px;
+    color:var(--teal);
+    letter-spacing:0.05em;
+    margin-bottom:10px;
+  }
+  .progress-rail{
+    position:relative;
+    height:4px;
+    background:rgba(255,255,255,0.12);
+    border-radius:2px;
+    margin-bottom:14px;
+    cursor:pointer;
+  }
+  .progress-fill{
+    position:absolute; left:0; top:0; bottom:0;
+    width:0%;
+    background:var(--amber);
+    border-radius:2px;
+  }
+  .progress-dot{
+    position:absolute; top:50%; left:0%;
+    width:10px;height:10px;border-radius:50%;
+    background:var(--amber);
+    box-shadow:0 0 8px rgba(255,138,61,0.8);
+    transform:translate(-50%,-50%);
+  }
+  .controls{
+    display:flex; align-items:center; justify-content:center; gap:18px;
+  }
+  .ctrl-btn{
+    background:none;border:none;color:var(--paper);
+    cursor:pointer;
+    display:flex;align-items:center;justify-content:center;
+    opacity:0.85;
+    transition:opacity .15s, transform .15s;
+  }
+  .ctrl-btn:hover{opacity:1; transform:scale(1.08);}
+  .ctrl-btn:focus-visible{outline:2px solid var(--teal); outline-offset:3px; border-radius:6px;}
+  .play-btn{
+    width:46px;height:46px;border-radius:50%;
+    background:var(--amber);
+    color:var(--ink);
+    display:flex;align-items:center;justify-content:center;
+  }
+  .play-btn:hover{opacity:1; transform:scale(1.05);}
+
+  /* ---------- RIGHT: LINER NOTES ---------- */
+  .liner{
+    background:var(--paper);
+    color:var(--ink);
+    padding:32px 30px 26px;
+    display:flex;
+    flex-direction:column;
+    min-height:100%;
+  }
+  .liner-head{
+    display:flex; justify-content:space-between; align-items:baseline;
+    border-bottom:2px solid var(--ink);
+    padding-bottom:10px;
+    margin-bottom:6px;
+  }
+  .liner-title{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:26px;
+    letter-spacing:0.02em;
+  }
+  .liner-count{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:#5b5648;
+  }
+  .track-list{
+    list-style:none; margin:0; padding:0;
+    flex:1;
+    overflow-y:auto;
+  }
+  .track{
+    display:grid;
+    grid-template-columns: 30px 1fr auto auto;
+    align-items:center;
+    gap:10px;
+    padding:11px 4px;
+    border-bottom:1px solid rgba(18,16,23,0.1);
+    cursor:pointer;
+    transition:background .12s;
+    border-radius:4px;
+  }
+  .track:hover{background:rgba(18,16,23,0.05);}
+  .track.active{background:rgba(255,138,61,0.14);}
+  .track-num{
+    font-family:'Bebas Neue',sans-serif;
+    font-size:20px;
+    color:#8f8770;
+    text-align:right;
+  }
+  .track.active .track-num{color:var(--amber);}
+  .track-meta{min-width:0;}
+  .track-name{font-size:13.5px;font-weight:600; white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .track-artist{font-size:11.5px;color:#6b6656; white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+  .track-dur{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11.5px;
+    color:#6b6656;
+  }
+  .add-btn{
+    width:22px;height:22px;border-radius:50%;
+    border:1.5px solid #8f8770;
+    background:none;
+    color:#5b5648;
+    font-size:14px;
+    line-height:1;
+    display:flex;align-items:center;justify-content:center;
+    cursor:pointer;
+    transition:all .12s;
+  }
+  .add-btn:hover{border-color:var(--ink); color:var(--ink);}
+  .add-btn.added{background:var(--ink); border-color:var(--ink); color:var(--paper);}
+  .add-btn:focus-visible{outline:2px solid var(--amber); outline-offset:2px;}
+
+  .mix-footer{
+    margin-top:14px;
+    padding-top:12px;
+    border-top:1px dashed #8f8770;
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    color:#5b5648;
+    display:flex;
+    justify-content:space-between;
+    align-items:center;
+  }
+  .mix-footer strong{color:var(--ink);}
+  .burn-btn{
+    font-family:'JetBrains Mono',monospace;
+    font-size:11px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    background:var(--ink);
+    color:var(--paper);
+    border:none;
+    padding:7px 12px;
+    border-radius:5px;
+    cursor:pointer;
+  }
+  .burn-btn:disabled{opacity:0.35; cursor:not-allowed;}
+  .burn-btn:hover:not(:disabled){background:#2a2634;}
+
+  .license-note{
+    margin-top:12px;
+    font-size:10.5px;
+    color:#8f8770;
+    line-height:1.5;
+  }
+
+  @media (max-width:760px){
+    .case{grid-template-columns:1fr;}
+    .case::before{display:none;}
+    .liner{min-height:auto;}
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .disc{animation:none;}
+  }
+</style>
+</head>
+<body>
+
+<div class="case">
+  <!-- LEFT: disc tray + player -->
+  <div class="tray">
+    <div class="eyebrow">Free Rotation</div>
+    <div class="brand">FREE<span>ROTATION</span></div>
+    <div class="tagline">Free, independent, CC‑licensed tracks — no premium tier.</div>
+
+    <div class="disc-wrap">
+      <div class="disc" id="disc">
+        <div class="laser-sweep"></div>
+      </div>
+    </div>
+
+    <div class="now-playing">
+      <div class="np-title placeholder" id="npTitle">Insert a track</div>
+      <div class="np-artist placeholder" id="npArtist">Pick anything from the sleeve →</div>
+    </div>
+
+    <div class="faceplate">
+      <div class="lcd-row">
+        <span id="curTime">00:00</span>
+        <span id="trackTag">TRACK --</span>
+        <span id="durTime">00:00</span>
+      </div>
+      <div class="progress-rail" id="rail">
+        <div class="progress-fill" id="fill"></div>
+        <div class="progress-dot" id="dot"></div>
+      </div>
+      <div class="controls">
+        <button class="ctrl-btn" id="prevBtn" aria-label="Previous track" title="Previous">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M6 6h2v12H6zm3.5 6l8.5 6V6z"/></svg>
+        </button>
+        <button class="ctrl-btn play-btn" id="playBtn" aria-label="Play" title="Play">
+          <svg id="playIcon" width="18" height="18" viewBox="0 0 24 24" fill="currentColor"><path d="M8 5v14l11-7z"/></svg>
+        </button>
+        <button class="ctrl-btn" id="nextBtn" aria-label="Next track" title="Next">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor"><path d="M16 6h2v12h-2zM6 6l8.5 6L6 18z"/></svg>
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- RIGHT: liner notes / tracklist -->
+  <div class="liner">
+    <div class="liner-head">
+      <div class="liner-title">Sleeve Notes</div>
+      <div class="liner-count" id="linerCount">6 tracks</div>
+    </div>
+    <ul class="track-list" id="trackList"></ul>
+
+    <div class="mix-footer">
+      <span><strong id="mixCount">0</strong> tracks in your mix</span>
+      <button class="burn-btn" id="burnBtn" disabled>Burn mix ▸</button>
+    </div>
+    <div class="license-note">
+      All tracks below are free, independently released or Creative‑Commons‑licensed demo audio — nothing here requires a paid tier. Tap ＋ to add a track to your own mix, then hit Burn to hear it as one playlist.
+    </div>
+  </div>
+</div>
+
+<audio id="audio" preload="metadata"></audio>
+
+<script>
+  // Demo catalog — freely licensed instrumental tracks (public demo audio),
+  // presented here as a stand-in indie/free-music catalog.
+  const TRACKS = [
+    { title:"Song 1", artist:"Open Rotation Collective", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" },
+    { title:"Song 2", artist:"Open Rotation Collective", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-2.mp3" },
+    { title:"Song 3", artist:"Nightbus Radio", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-3.mp3" },
+    { title:"Song 4", artist:"Nightbus Radio", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-4.mp3" },
+    { title:"Song 5", artist:"Static & Circuits", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-5.mp3" },
+    { title:"Song 6", artist:"Static & Circuits", src:"https://www.soundhelix.com/examples/mp3/SoundHelix-Song-6.mp3" },
+  ];
+
+  const audio = document.getElementById('audio');
+  const disc = document.getElementById('disc');
+  const playBtn = document.getElementById('playBtn');
+  const playIcon = document.getElementById('playIcon');
+  const prevBtn = document.getElementById('prevBtn');
+  const nextBtn = document.getElementById('nextBtn');
+  const curTime = document.getElementById('curTime');
+  const durTime = document.getElementById('durTime');
+  const trackTag = document.getElementById('trackTag');
+  const fill = document.getElementById('fill');
+  const dot = document.getElementById('dot');
+  const rail = document.getElementById('rail');
+  const npTitle = document.getElementById('npTitle');
+  const npArtist = document.getElementById('npArtist');
+  const trackListEl = document.getElementById('trackList');
+  const mixCountEl = document.getElementById('mixCount');
+  const burnBtn = document.getElementById('burnBtn');
+  const linerCount = document.getElementById('linerCount');
+
+  let currentIndex = -1;
+  let isPlaying = false;
+  let mix = new Set();
+  let burnedQueue = null; // when set, next/prev walk this list instead of TRACKS
+
+  linerCount.textContent = TRACKS.length + " tracks";
+
+  function fmt(sec){
+    if(!isFinite(sec) || sec < 0) return "00:00";
+    const m = Math.floor(sec/60).toString().padStart(2,'0');
+    const s = Math.floor(sec%60).toString().padStart(2,'0');
+    return m+":"+s;
+  }
+
+  function renderList(){
+    trackListEl.innerHTML = '';
+    TRACKS.forEach((t, i) => {
+      const li = document.createElement('li');
+      li.className = 'track' + (i === currentIndex ? ' active' : '');
+      li.innerHTML = `
+        <span class="track-num">${(i+1).toString().padStart(2,'0')}</span>
+        <span class="track-meta">
+          <div class="track-name">${t.title}</div>
+          <div class="track-artist">${t.artist}</div>
+        </span>
+        <span class="track-dur" id="dur-${i}">--:--</span>
+        <button class="add-btn ${mix.has(i) ? 'added' : ''}" id="add-${i}" aria-label="Add ${t.title} to mix" title="Add to mix">${mix.has(i) ? '✓' : '+'}</button>
+      `;
+      li.addEventListener('click', (e) => {
+        if(e.target.closest('.add-btn')) return;
+        playTrack(i);
+      });
+      trackListEl.appendChild(li);
+
+      // preload duration
+      const probe = new Audio();
+      probe.preload = 'metadata';
+      probe.src = t.src;
+      probe.addEventListener('loadedmetadata', () => {
+        const el = document.getElementById('dur-'+i);
+        if(el) el.textContent = fmt(probe.duration);
+      });
+
+      document.getElementById('add-'+i).addEventListener('click', (e) => {
+        e.stopPropagation();
+        toggleMix(i);
+      });
+    });
+  }
+
+  function toggleMix(i){
+    if(mix.has(i)) mix.delete(i); else mix.add(i);
+    const btn = document.getElementById('add-'+i);
+    btn.classList.toggle('added', mix.has(i));
+    btn.textContent = mix.has(i) ? '✓' : '+';
+    mixCountEl.textContent = mix.size;
+    burnBtn.disabled = mix.size === 0;
+  }
+
+  function activeQueue(){
+    return burnedQueue || TRACKS.map((_,i)=>i);
+  }
+
+  function playTrack(i){
+    currentIndex = i;
+    const t = TRACKS[i];
+    audio.src = t.src;
+    audio.play().catch(()=>{});
+    npTitle.textContent = t.title;
+    npTitle.classList.remove('placeholder');
+    npArtist.textContent = t.artist;
+    npArtist.classList.remove('placeholder');
+    trackTag.textContent = "TRACK " + (i+1).toString().padStart(2,'0');
+    document.querySelectorAll('.track').forEach((el,idx)=>{
+      el.classList.toggle('active', idx===i);
+    });
+  }
+
+  function setPlaying(playing){
+    isPlaying = playing;
+    disc.classList.toggle('spinning', playing);
+    playIcon.innerHTML = playing
+      ? '<path d="M6 5h4v14H6zm8 0h4v14h-4z"/>'
+      : '<path d="M8 5v14l11-7z"/>';
+    playBtn.setAttribute('aria-label', playing ? 'Pause' : 'Play');
+  }
+
+  playBtn.addEventListener('click', () => {
+    if(currentIndex === -1){
+      playTrack(activeQueue()[0]);
+      return;
+    }
+    if(audio.paused){ audio.play().catch(()=>{}); } else { audio.pause(); }
+  });
+
+  audio.addEventListener('play', ()=> setPlaying(true));
+  audio.addEventListener('pause', ()=> setPlaying(false));
+
+  function step(dir){
+    const q = activeQueue();
+    if(currentIndex === -1){ playTrack(q[0]); return; }
+    const pos = q.indexOf(currentIndex);
+    const nextPos = (pos + dir + q.length) % q.length;
+    playTrack(q[nextPos]);
+  }
+  prevBtn.addEventListener('click', ()=> step(-1));
+  nextBtn.addEventListener('click', ()=> step(1));
+  audio.addEventListener('ended', ()=> step(1));
+
+  audio.addEventListener('timeupdate', () => {
+    curTime.textContent = fmt(audio.currentTime);
+    durTime.textContent = fmt(audio.duration);
+    const pct = audio.duration ? (audio.currentTime/audio.duration)*100 : 0;
+    fill.style.width = pct + '%';
+    dot.style.left = pct + '%';
+  });
+  audio.addEventListener('loadedmetadata', () => {
+    durTime.textContent = fmt(audio.duration);
+  });
+
+  rail.addEventListener('click', (e) => {
+    if(!audio.duration) return;
+    const r = rail.getBoundingClientRect();
+    const pct = Math.min(Math.max((e.clientX - r.left)/r.width, 0), 1);
+    audio.currentTime = pct * audio.duration;
+  });
+
+  burnBtn.addEventListener('click', () => {
+    burnedQueue = Array.from(mix).sort((a,b)=>a-b);
+    playTrack(burnedQueue[0]);
+    burnBtn.textContent = "Playing your mix ▸";
+    setTimeout(()=>{ burnBtn.textContent = "Burn mix ▸"; }, 1800);
+  });
+
+  renderList();
+</script>
+
+</body>
+</html>
